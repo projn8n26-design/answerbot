@@ -1,5 +1,6 @@
 import { createClient } from '@/lib/supabase/server'
 import { redirect } from 'next/navigation'
+import { DashboardShell } from '@/components/layout/DashboardShell'
 
 export default async function DashboardLayout({
   children,
@@ -11,5 +12,5 @@ export default async function DashboardLayout({
 
   if (!user) redirect('/login')
 
-  return <>{children}</>
+  return <DashboardShell>{children}</DashboardShell>
 }

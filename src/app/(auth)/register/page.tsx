@@ -3,6 +3,7 @@ import { useState } from 'react'
 import { useRouter } from 'next/navigation'
 import { createClient } from '@/lib/supabase/client'
 import { Button } from '@/components/ui/button'
+
 import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
@@ -20,35 +21,23 @@ export default function RegisterPage() {
     e.preventDefault()
     setLoading(true)
     setError('')
-    const supabase = createClient()
 
-    const { data: authData, error: authError } = await supabase.auth.signUp({
-      email,
-      password,
+    const res = await fetch('/api/register', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ email, password, companyName }),
     })
-    if (authError || !authData.user) {
-      setError(authError?.message || 'حدث خطأ في إنشاء الحساب')
+
+    const data = await res.json()
+
+    if (!res.ok) {
+      setError(data.error || 'حدث خطأ في إنشاء الحساب')
       setLoading(false)
       return
     }
 
-    const { data: company, error: companyError } = await supabase
-      .from('companies')
-      .insert({ name: companyName })
-      .select()
-      .single()
-
-    if (companyError || !company) {
-      setError('حدث خطأ في إنشاء الشركة')
-      setLoading(false)
-      return
-    }
-
-    await supabase
-      .from('users')
-      .update({ company_id: company.id })
-      .eq('id', authData.user.id)
-
+    const supabase = createClient()
+    await supabase.auth.signInWithPassword({ email, password })
     router.push('/dashboard')
     router.refresh()
   }
